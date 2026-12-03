@@ -1,0 +1,599 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: clip;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+.drone {
+  animation: droneFloat 4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes droneFloat {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+
+.partner-marquee {
+  animation: partnerMarquee 35s linear infinite;
+}
+
+.partner-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes partnerMarquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-50% - 0.625rem));
+  }
+}
+
+.hotspot-wave {
+  position: relative;
+  box-shadow: 0 0 10px 3px rgba(125, 211, 252, 0.85);
+}
+
+.hotspot-wave::before,
+.hotspot-wave::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 2px solid #7dd3fc;
+  background: rgba(125, 211, 252, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  animation: hotspotWave 2.4s ease-out infinite;
+}
+
+.hotspot-wave::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes hotspotWave {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(5);
+    opacity: 0;
+  }
+}
+
+.product-gallery-fade-in {
+  animation: productGalleryFadeIn 450ms ease-in-out;
+}
+
+@keyframes productGalleryFadeIn {
+  from {
+    opacity: 0.65;
+    transform: scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hotspot-wave::before,
+  .hotspot-wave::after {
+    animation: none;
+  }
+
+  .drone {
+    animation: none;
+  }
+
+  .partner-marquee {
+    animation: none;
+  }
+
+  .product-gallery-fade-in {
+    animation: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   DJI-style scroll showcase  (ScrollShowcase.jsx)
+   ═══════════════════════════════════════════════════ */
+
+/* 1. Outer section — extra tall so pin has room to scrub */
+.dji-scroll-section {
+  position: relative;
+  background: #ffffff;
+  overflow: clip;
+}
+
+/* 2. Pinned wrapper — full viewport, centres the frame */
+.dji-pin-wrapper {
+  width: 100%;
+  height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* 3. The expanding/shrinking frame */
+.dji-frame {
+  position: relative;
+  /* initial state: 84% wide, 78vh tall, rounded */
+  width: 84%;
+  height: 78vh;
+  border-radius: 20px;
+  overflow: hidden;
+  flex-shrink: 0;
+  will-change: width, height, border-radius;
+  /* smooth hardware-layer promotion */
+  transform: translateZ(0);
+}
+
+/* 4. The background photo inside the frame */
+.dji-photo {
+  object-fit: cover;
+  object-position: center 30%;
+  /* bias towards top — shows sky + drone */
+}
+
+/* 4b. Ambient blue theme blur on left & right edges */
+.dji-blur-left,
+.dji-blur-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(140px, 30vw, 420px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.dji-blur-left {
+  left: 0;
+  background: linear-gradient(to right,
+      rgba(14, 116, 204, 0.32) 0%,
+      rgba(56, 189, 248, 0.18) 40%,
+      rgba(56, 189, 248, 0.04) 75%,
+      transparent 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0) 100%);
+}
+
+.dji-blur-right {
+  right: 0;
+  background: linear-gradient(to left,
+      rgba(14, 116, 204, 0.32) 0%,
+      rgba(56, 189, 248, 0.18) 40%,
+      rgba(56, 189, 248, 0.04) 75%,
+      transparent 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0) 100%);
+}
+
+.dji-blur-glow-left,
+.dji-blur-glow-right {
+  position: absolute;
+  top: 15%;
+  bottom: 15%;
+  width: 130%;
+  pointer-events: none;
+  filter: blur(40px);
+  -webkit-filter: blur(40px);
+}
+
+.dji-blur-glow-left {
+  left: -25%;
+  background: radial-gradient(ellipse at left center,
+      rgba(56, 189, 248, 0.28) 0%,
+      rgba(26, 145, 232, 0.14) 45%,
+      transparent 80%);
+}
+
+.dji-blur-glow-right {
+  right: -25%;
+  background: radial-gradient(ellipse at right center,
+      rgba(56, 189, 248, 0.28) 0%,
+      rgba(26, 145, 232, 0.14) 45%,
+      transparent 80%);
+}
+
+/* 5. Text block — centred horizontally, sits in the lower-centre area */
+.dji-text-block {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+/* 6. Label — small tracked caps above heading (opacity driven by GSAP) */
+.dji-label {
+  display: block;
+  font-size: clamp(11px, 1.1vw, 14px);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(28px);
+  will-change: opacity, transform;
+}
+
+/* 7. Main heading (opacity driven by GSAP) */
+.dji-heading {
+  font-size: clamp(38px, 6vw, 76px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65), 0 1px 4px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(32px);
+  will-change: opacity, transform;
+}
+
+/* ── Responsive tweaks ── */
+@media (max-width: 768px) {
+  .dji-frame {
+    width: 92%;
+    height: 65vh;
+    border-radius: 14px;
+  }
+
+  .dji-heading {
+    font-size: clamp(30px, 8vw, 48px);
+  }
+
+  .dji-label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (max-width: 480px) {
+  .dji-frame {
+    width: 96%;
+    height: 60vh;
+    border-radius: 10px;
+  }
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.command-center-section,
+.command-center-section * {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.command-center-section::-webkit-scrollbar,
+.command-center-section *::-webkit-scrollbar {
+  display: none;
+}
+
+.drone-float {
+  animation: droneFloat 5s ease-in-out infinite;
+  filter: drop-shadow(0 20px 25px rgba(7, 52, 92, 0.18));
+}
+
+@keyframes droneFloat {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+
+  50% {
+    transform: translateY(-16px) rotate(1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drone-float {
+    animation: none;
+  }
+}
+
+.agriculture-benefits-section {
+  background: #f8fafc;
+  padding: 2.25rem 1.5rem 2.25rem;
+  color: #07345c;
+}
+
+.agriculture-benefits-heading {
+  margin: 0 auto 1.5rem;
+  max-width: 760px;
+  text-align: center;
+  font-size: clamp(1.7rem, 3.5vw, 2.65rem);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  color: #07345c;
+}
+
+.agriculture-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.agriculture-benefit-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: visible;
+  border: 1px solid #e2e8f0;
+  border-radius: 4.25rem 5.5rem 0.9rem 0.9rem;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(7 52 92 / 6%);
+  animation: agriculture-benefit-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--benefit-delay);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.agriculture-benefit-card:not(:last-child)::after {
+  position: absolute;
+  z-index: 2;
+  top: -0.65rem;
+  right: -1.65rem;
+  width: 1.8rem;
+  color: #07345c;
+  content: "→";
+  font-size: 1.35rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.agriculture-benefit-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 36px rgb(7 52 92 / 12%);
+  border-color: #bae6fd;
+}
+
+.agriculture-benefit-number {
+  position: absolute;
+  z-index: 1;
+  top: -1.35rem;
+  left: 2rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid #bae6fd;
+  border-radius: 50%;
+  background: #f0f9ff;
+  color: #07345c;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.agriculture-benefit-copy {
+  height: 16rem;
+  flex: 0 0 16rem;
+  padding: 3.5rem 1.6rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.agriculture-benefit-category {
+  margin: 0 0 0.5rem;
+  color: #0284c7;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.agriculture-benefit-copy h3 {
+  margin: 0;
+  color: #07345c;
+  font-size: clamp(1.15rem, 1.5vw, 1.3rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.agriculture-benefit-description {
+  margin: 0.75rem 0 0;
+  color: #475569;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.agriculture-benefit-image {
+  position: relative;
+  width: 100%;
+  height: 14rem;
+  flex: 0 0 14rem;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.agriculture-benefit-image::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 3.5rem;
+  background: linear-gradient(to bottom,
+      rgb(255 255 255 / 94%),
+      rgb(255 255 255 / 48%) 48%,
+      transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  content: "";
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.agriculture-benefit-image img {
+  transform: scale(1.02);
+  transition: transform 500ms ease;
+}
+
+.agriculture-benefit-card:hover .agriculture-benefit-image img {
+  transform: scale(1.05);
+}
+
+.agriculture-benefit-takeaway {
+  display: flex;
+  height: 3.75rem;
+  flex: 0 0 3.75rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.25rem;
+  color: #07345c;
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.045em;
+  border-top: 1px solid #f1f5f9;
+  margin-top: auto;
+}
+
+.agriculture-benefit-mark {
+  display: inline-flex;
+  width: 1.5rem;
+  flex: 0 0 1.5rem;
+  color: #0284c7;
+}
+
+.agriculture-benefit-mark svg {
+  width: 100%;
+}
+
+.agriculture-benefits-caption {
+  margin: 1.4rem 0 0;
+  color: #64748b;
+  font-size: 0.58rem;
+  font-weight: 650;
+  letter-spacing: 0.22em;
+  text-align: center;
+}
+
+@keyframes agriculture-benefit-enter {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .agriculture-benefits-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .agriculture-benefit-card:nth-child(2)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .agriculture-benefits-section {
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .agriculture-benefits-heading {
+    margin-bottom: 2.5rem;
+  }
+
+  .agriculture-benefits-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  .agriculture-benefit-card {
+    border-radius: 3.5rem 4.5rem 0.85rem 0.85rem;
+  }
+
+  .agriculture-benefit-card::after {
+    display: none;
+  }
+
+  .agriculture-benefit-copy {
+    height: auto;
+    min-height: 0;
+    flex: initial;
+  }
+
+  .agriculture-benefit-image {
+    height: auto;
+    flex: initial;
+    aspect-ratio: 1.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agriculture-benefit-card {
+    animation: none;
+    transition: none;
+  }
+
+  .agriculture-benefit-image img {
+    transition: none;
+  }
+}
