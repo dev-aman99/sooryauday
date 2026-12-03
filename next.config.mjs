@@ -4,28 +4,19 @@
 const isStaticExport = process.env.STATIC_EXPORT === "1";
 
 const nextConfig = {
-  // Static export only when explicitly requested.
-  // Hostinger Next.js Node.js deployment uses standalone mode.
-  ...(isStaticExport
-    ? {
-        output: "export",
-        trailingSlash: true,
-      }
-    : {
-        output: "standalone",
-      }),
+  ...(isStaticExport && {
+    output: "export",
+    trailingSlash: true,
+  }),
 
-  // Security configuration
   experimental: {
     agentUpgrade: "security",
   },
 
-  // Image configuration
   images: {
     unoptimized: true,
   },
 
-  // Development origins
   allowedDevOrigins: [
     "localhost",
     "localhost:3000",
